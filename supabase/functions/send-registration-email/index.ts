@@ -546,7 +546,7 @@ const buildMembershipUserEmailHtml = ({
   submission: Record<string, unknown>;
   wasUpdate: boolean;
 }) => {
-  const membershipType = String(submission.membership_type ?? "") === "renewal" ? "Renewal" : "New membership";
+  const membershipType = "Membership Registration";
   const year = escapeHtml(String(submission.membership_year ?? ""));
   const feeValue = Number(submission.fee ?? 0);
   const fee = Number.isFinite(feeValue) ? `NGN ${feeValue.toLocaleString("en-NG")}` : "";
@@ -569,9 +569,9 @@ const buildMembershipUserEmailHtml = ({
           <div style="margin:22px 0;padding:18px 20px;background:#faf7f1;border-left:4px solid #c59b52;border-radius:8px;">
             <p style="margin:0 0 12px;color:#571633;font-size:15px;font-weight:700;">Application summary</p>
             <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
-              <tr><td style="padding:6px 0;color:#6e6268;">Membership type</td><td style="padding:6px 0;text-align:right;font-weight:700;">${membershipType}</td></tr>
+              <tr><td style="padding:6px 0;color:#6e6268;">Registration category</td><td style="padding:6px 0;text-align:right;font-weight:700;">${membershipType}</td></tr>
               <tr><td style="padding:6px 0;color:#6e6268;">Membership year</td><td style="padding:6px 0;text-align:right;font-weight:700;">${year}</td></tr>
-              <tr><td style="padding:6px 0;color:#6e6268;">Annual fee</td><td style="padding:6px 0;text-align:right;font-weight:700;">${escapeHtml(fee)}</td></tr>
+              <tr><td style="padding:6px 0;color:#6e6268;">Membership registration fee</td><td style="padding:6px 0;text-align:right;font-weight:700;">${escapeHtml(fee)}</td></tr>
               <tr><td style="padding:6px 0;color:#6e6268;">Payment reference</td><td style="padding:6px 0;text-align:right;font-weight:700;">${paymentReference}</td></tr>
             </table>
           </div>
@@ -608,9 +608,9 @@ const buildMembershipAdminEmailHtml = ({
     ["Town/City", submission.town_city],
     ["State", submission.state],
     ["Country", submission.country],
-    ["Membership type", String(submission.membership_type ?? "") === "renewal" ? "Renewal" : "New membership"],
+    ["Registration category", "Membership Registration"],
     ["Membership year", submission.membership_year],
-    ["Annual fee", Number.isFinite(Number(submission.fee)) ? `NGN ${Number(submission.fee).toLocaleString("en-NG")}` : ""],
+    ["Membership registration fee", Number.isFinite(Number(submission.fee)) ? `NGN ${Number(submission.fee).toLocaleString("en-NG")}` : ""],
     ["Payment reference", submission.payment_reference],
   ].filter(([, value]) => String(value ?? "").trim());
   const rows = detailRows.map(([label, value]) =>
@@ -623,7 +623,7 @@ const buildMembershipAdminEmailHtml = ({
         <div style="padding:24px 28px;background:#571633;color:#fff;">
           <p style="margin:0 0 7px;color:#e5c47c;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${ORGANIZATION_FULL_NAME}</p>
           <p style="margin:0 0 7px;color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Membership administration</p>
-          <h1 style="margin:0;font-size:22px;">${wasUpdate ? "Payment receipt submitted" : "New membership application"}</h1>
+          <h1 style="margin:0;font-size:22px;">${wasUpdate ? "Payment receipt submitted" : "Membership registration application"}</h1>
         </div>
         <div style="padding:24px 28px;line-height:1.5;">
           <p style="margin:0 0 8px;font-size:18px;font-weight:700;">${name}</p>
@@ -1137,7 +1137,7 @@ serve(async (req) => {
       const applicationId = String(body.application_id ?? "");
       const { data: application, error: applicationError } = await adminClient
         .from("membership_applications")
-        .select("first_name,last_name,email,membership_type,membership_year,fee,payment_status,membership_status,membership_id,expiry_date,payment_decision,payment_decided_by,payment_decline_reason")
+        .select("first_name,last_name,email,membership_year,fee,payment_status,membership_status,membership_id,expiry_date,payment_decision,payment_decided_by,payment_decline_reason")
         .eq("id", applicationId).maybeSingle();
       if (applicationError || !application || application.payment_decision !== decision || application.payment_decided_by !== authData.user.id) {
         return new Response(JSON.stringify({ error: "No matching decision made by this administrator was found" }), { status: 409, headers: corsHeaders });
@@ -1190,7 +1190,6 @@ serve(async (req) => {
               first_name: String(application.first_name ?? ""),
               last_name: String(application.last_name ?? ""),
               membership_id: String(application.membership_id),
-              membership_type: String(application.membership_type ?? "new"),
               membership_year: Number(application.membership_year),
               expiry_date: String(application.expiry_date ?? ""),
             })
