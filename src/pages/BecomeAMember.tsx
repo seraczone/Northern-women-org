@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, Handshake, Lightbulb, Network, Users } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -164,6 +164,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
   const location = useLocation();
   const navigate = useNavigate();
   const [step,setStep] = useState(1);
+  const applicationFormRef = useRef<HTMLFormElement>(null);
   const [overviewAccepted, setOverviewAccepted] = useState(false);
   const [form,setForm] = useState<MembershipFormData>(initialMembershipForm);
   const [submitting,setSubmitting] = useState(false);
@@ -194,6 +195,11 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
     const value = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target.value;
     setForm(current => ({...current,[target.name]:value}));
   };
+  const scrollToApplicationForm = () => {
+    window.requestAnimationFrame(() => {
+      applicationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
   const next = async () => {
     const required:Record<number,(keyof typeof form)[]> = {
       1:["first_name","last_name","phone","email"],
@@ -209,6 +215,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
     }
 
     setStep(current => Math.min(4,current+1));
+    scrollToApplicationForm();
   };
   const submit = async (event:React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -334,7 +341,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
           <Button type="button" onClick={()=>void uploadReceipt()} disabled={!receiptFile||uploadingReceipt||!(paymentSettings.bank_name&&paymentSettings.account_name&&paymentSettings.account_number)}>{uploadingReceipt?"Uploading receipt...":"Upload payment receipt"}</Button>
         </div>}
       </div> :
-      <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
+      <form ref={applicationFormRef} onSubmit={submit} className="scroll-mt-28 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
         <div className="mb-8 grid grid-cols-4 gap-2">{["Personal","Profile","Membership","Agreement"].map((label,index)=><div key={label}><div className={`h-2 rounded-full ${step>=index+1?"bg-primary":"bg-muted"}`}/><p className={`mt-2 text-center text-xs ${step===index+1?"font-bold text-foreground":"text-muted-foreground"}`}>{label}</p></div>)}</div>
         {step===1 && <div className="space-y-4"><h3 className="text-xl font-semibold">Step 1 — Personal information</h3><div className="grid gap-4 sm:grid-cols-2"><div className="space-y-2"><label htmlFor="first_name" className="text-sm font-medium">First Name *</label><Input id="first_name" name="first_name" type="text" autoComplete="given-name" required value={form.first_name} onChange={update}/></div><div className="space-y-2"><label htmlFor="last_name" className="text-sm font-medium">Last Name *</label><Input id="last_name" name="last_name" type="text" autoComplete="family-name" required value={form.last_name} onChange={update}/></div><div className="space-y-2"><label htmlFor="phone" className="text-sm font-medium">WhatsApp Number *</label><Input id="phone" name="phone" type="tel" autoComplete="tel" required value={form.phone} onChange={update}/></div><div className="space-y-2"><label htmlFor="email" className="text-sm font-medium">Email Address *</label><Input id="email" name="email" type="email" autoComplete="email" required value={form.email} onChange={update}/></div></div></div>}
         {step===2 && <div className="space-y-4"><h3 className="text-xl font-semibold">Step 2 — Business Information</h3><div className="grid gap-4 sm:grid-cols-2">
@@ -369,7 +376,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
             {receiptFile && <p className="text-xs text-muted-foreground">Selected: {receiptFile.name}</p>}
           </div>
         </div>}
-        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-border pt-6">{step>1?<Button type="button" variant="outline" onClick={()=>setStep(current=>current-1)}><ArrowLeft size={16}/> Back</Button>:<span/>}{step<4?<Button type="button" onClick={()=>void next()}>Continue <ArrowRight size={16}/></Button>:<Button type="submit" disabled={submitting||!form.terms_accepted||!form.conduct_accepted||!form.privacy_accepted}>{submitting?"Submitting...":"Submit membership application"} <ArrowRight size={16}/></Button>}</div>
+        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-border pt-6">{step>1?<Button type="button" variant="outline" onClick={()=>{setStep(current=>current-1);scrollToApplicationForm();}}><ArrowLeft size={16}/> Back</Button>:<span/>}{step<4?<Button type="button" onClick={()=>void next()}>Continue <ArrowRight size={16}/></Button>:<Button type="submit" disabled={submitting||!form.terms_accepted||!form.conduct_accepted||!form.privacy_accepted}>{submitting?"Submitting...":"Submit membership application"} <ArrowRight size={16}/></Button>}</div>
       </form>}
     </div></section>
     <MembershipFaqSection />
