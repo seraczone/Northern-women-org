@@ -143,15 +143,10 @@ export default function AdminMemberships() {
           `${row.first_name} ${row.last_name}`,
           row.email,
           row.phone,
-          row.date_of_birth,
           row.membership_id ?? "",
           row.payment_reference ?? "",
-          row.occupation,
           row.business_name ?? "",
           row.business_category ?? "",
-          row.residential_address,
-          row.local_government,
-          row.town_city,
           row.state,
           row.country,
         ].join(" ").toLowerCase();
@@ -273,9 +268,8 @@ export default function AdminMemberships() {
 
   const exportCsv = () => {
     const headers = [
-      "Membership ID", "First Name", "Last Name", "Date of Birth", "Email", "Phone",
-      "Occupation", "Business Name", "Business Category", "Residential Address",
-      "Local Government", "Town/City", "State", "Country", "Registration Category", "Year",
+      "Membership ID", "First Name", "Last Name", "Email", "Phone",
+      "Business Name", "Business Category", "State", "Country", "Registration Category", "Year",
       "Fee", "Payment Status", "Membership Status", "Payment Reference", "Receipt Uploaded",
       "Expiry", "Admin Notes",
     ];
@@ -285,15 +279,10 @@ export default function AdminMemberships() {
         row.membership_id || "",
         row.first_name,
         row.last_name,
-        row.date_of_birth,
         row.email,
         row.phone,
-        row.occupation,
         row.business_name || "",
         row.business_category || "",
-        row.residential_address,
-        row.local_government,
-        row.town_city,
         row.state,
         row.country,
         formatMembershipType(row.membership_type),
@@ -422,13 +411,12 @@ export default function AdminMemberships() {
               <p className="text-muted-foreground">No membership applications found for the current filter.</p>
             ) : (
               <div className="overflow-x-auto rounded-lg border">
-                <table className="min-w-[2600px] border-collapse text-sm">
+                <table className="min-w-[2100px] border-collapse text-sm">
                   <thead>
                     <tr className="bg-muted text-left">
                       {[
-                        "S/N", "First name", "Last name", "Date of birth", "Email", "Phone",
-                        "Occupation", "Business name", "Business category", "Residential address",
-                        "Local government", "Town/City", "State", "Country", "Registration category",
+                        "S/N", "First name", "Last name", "Email", "Phone",
+                        "Business name", "Business category", "State", "Country", "Registration category",
                         "Year", "Membership registration fee", "Payment status", "Payment decision", "Payment reference",
                         "Receipt", "Membership status", "Member ID", "Expiry date", "Submitted", "Actions",
                       ].map((heading) => <th key={heading} className="whitespace-nowrap border p-3">{heading}</th>)}
@@ -440,15 +428,10 @@ export default function AdminMemberships() {
                         <td className="border p-3 font-medium text-muted-foreground">{index + 1}</td>
                         <td className="border p-3 font-medium">{row.first_name || "-"}</td>
                         <td className="border p-3 font-medium">{row.last_name || "-"}</td>
-                        <td className="whitespace-nowrap border p-3">{formatDate(row.date_of_birth)}</td>
                         <td className="border p-3">{row.email || "-"}</td>
                         <td className="whitespace-nowrap border p-3">{row.phone || "-"}</td>
-                        <td className="border p-3">{row.occupation || "-"}</td>
                         <td className="border p-3">{row.business_name || "-"}</td>
                         <td className="border p-3">{row.business_category || "-"}</td>
-                        <td className="min-w-64 border p-3 whitespace-normal">{row.residential_address || "-"}</td>
-                        <td className="border p-3">{row.local_government || "-"}</td>
-                        <td className="border p-3">{row.town_city || "-"}</td>
                         <td className="border p-3">{row.state || "-"}</td>
                         <td className="border p-3">{row.country || "-"}</td>
                         <td className="border p-3">{formatMembershipType(row.membership_type)}</td>
