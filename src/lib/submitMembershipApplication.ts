@@ -144,7 +144,7 @@ export async function submitMembershipApplication({
   const applicationId = crypto.randomUUID();
   const uploadToken = crypto.randomUUID();
   const year = Number(formData.membership_year);
-  const fee = getMembershipFee(formData.membership_type);
+  const fee = getMembershipFee();
   const { business_category_other: businessCategoryOther, ...applicationFields } = formData;
 
   const { error: insertError } = await supabase.from("membership_applications").insert({
@@ -243,7 +243,7 @@ export async function submitMembershipReceipt({
 
   const notificationError = await notifyMembershipSubmission({
     formData,
-    fee: getMembershipFee(formData.membership_type),
+    fee: getMembershipFee(),
     year: Number(formData.membership_year),
     paymentSettings: { bank_name: "", account_name: "", account_number: "", payment_instructions: "" },
     paymentReference,

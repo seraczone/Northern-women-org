@@ -5,7 +5,6 @@ export type ApprovedMembershipDetails = {
   first_name: string;
   last_name: string;
   membership_id: string;
-  membership_type: string;
   membership_year: number;
   expiry_date: string;
 };
@@ -144,7 +143,7 @@ export async function buildMembershipDocumentPdf(member: ApprovedMembershipDetai
   const rows = [
     ["Member name", fullName],
     ["Permanent Membership ID", member.membership_id],
-    ["Membership type", member.membership_type === "renewal" ? "Renewal" : "New membership"],
+    ["Registration category", "Membership Registration"],
     ["Membership year", String(member.membership_year)],
     ["Valid through", formatDate(member.expiry_date)],
     ["Status", "Active"],

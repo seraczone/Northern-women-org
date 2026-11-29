@@ -1,4 +1,4 @@
-export type MembershipType = "new" | "renewal";
+export type MembershipType = "new";
 
 export type MembershipFormData = {
   first_name: string;
@@ -11,7 +11,6 @@ export type MembershipFormData = {
   state: string;
   country: string;
   membership_type: MembershipType;
-  membership_code: string;
   membership_year: string;
   terms_accepted: boolean;
   conduct_accepted: boolean;
@@ -46,15 +45,13 @@ export const initialMembershipForm = (): MembershipFormData => ({
   state: "",
   country: "",
   membership_type: "new",
-  membership_code: "",
   membership_year: String(MEMBERSHIP_YEAR),
   terms_accepted: false,
   conduct_accepted: false,
   privacy_accepted: false,
 });
 
-export const getMembershipFee = (membershipType: MembershipType) =>
-  membershipType === "new" ? 40000 : 30000;
+export const getMembershipFee = () => 40000;
 
 export function validateMembershipReceiptFile(file: File | null) {
   if (!file) return "Upload a payment receipt to continue.";

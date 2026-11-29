@@ -128,12 +128,12 @@ const emptyPaymentSettings:MembershipPaymentSettings = {bank_name:"",account_nam
 
 const membershipFaqs = [
   ["Who can join?", "Women who support the mission and values of Northern Women Initiative may apply."],
-  ["What are the fees?", "New membership is ₦40,000 and existing member renewal is ₦30,000."],
+  ["What are the fees?", "The annual membership registration fee is ₦40,000 for all members."],
   ["How long does membership last?", "Membership operates January through December and expires on 31 December of the selected year."],
   ["Does late registration extend membership?", "No. Late registration does not add another twelve months."],
   ["Are payments refundable?", "No. Membership payments are strictly non-refundable, including where a member does not attend."],
   ["Are additional opportunities guaranteed?", "No. The listed membership package defines the benefits. Additional sponsorships, privileges and partnerships are not guaranteed."],
-  ["How do I renew?", "Select Existing Member Renewal in the application and complete the renewal for the relevant membership year."],
+  ["How do I renew?", "Submit a membership registration application during the renewal period. The annual membership registration fee is ₦40,000."],
 ] as const;
 
 function MembershipFaqSection() {
@@ -167,7 +167,6 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
   const [overviewAccepted, setOverviewAccepted] = useState(false);
   const [form,setForm] = useState<MembershipFormData>(initialMembershipForm);
   const [submitting,setSubmitting] = useState(false);
-  const [verifyingMembershipCode, setVerifyingMembershipCode] = useState(false);
   const [submitted,setSubmitted] = useState(false);
   const [paymentSettings,setPaymentSettings] = useState<MembershipPaymentSettings>(emptyPaymentSettings);
   const [applicationId,setApplicationId] = useState("");
@@ -187,7 +186,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
       .then(({data}) => { if(active && data) setPaymentSettings(data as PaymentSettings); });
     return () => { active = false; };
   }, []);
-  const fee = getMembershipFee(form.membership_type);
+  const fee = getMembershipFee();
   const year = MEMBERSHIP_YEAR;
   const expiry = "31 December 2027";
   const update = (event:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>) => {
@@ -209,28 +208,6 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
       return;
     }
 
-    if (step === 3 && form.membership_type === "renewal") {
-      if (!form.membership_code.trim()) {
-        toast({title:"Membership code required",description:"Enter your unique NWI membership code to continue with renewal.",variant:"destructive"});
-        return;
-      }
-      setVerifyingMembershipCode(true);
-      const { data, error } = await supabase.rpc("verify_nwi_membership_code", {
-        p_membership_code: form.membership_code.trim(),
-        p_email: form.email.trim().toLowerCase(),
-      });
-      setVerifyingMembershipCode(false);
-      if (error || data !== true) {
-        toast({
-          title: "Membership code could not be verified",
-          description: error
-            ? "We could not verify the code right now. Please try again shortly."
-            : "Check the code and use the email address registered with NWI.",
-          variant: "destructive",
-        });
-        return;
-      }
-    }
     setStep(current => Math.min(4,current+1));
   };
   const submit = async (event:React.FormEvent<HTMLFormElement>) => {
@@ -307,8 +284,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
         <h2 className="font-serif text-2xl font-bold">Important Membership Information</h2>
         <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-relaxed text-muted-foreground">
           <li>Membership operates on an annual January–December basis.</li>
-          <li>New membership registration fee: {money(40000)}.</li>
-          <li>Existing member renewal fee: {money(30000)}.</li>
+          <li>Annual membership registration fee: {money(40000)} for all members.</li>
           <li>All memberships expire on 31 December 2027.</li>
           <li>Registration after January does not extend membership beyond 31 December 2027.</li>
           <li>All membership payments are strictly non-refundable.</li>
@@ -368,13 +344,13 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
           <div className="space-y-2"><label htmlFor="state" className="text-sm font-medium">State Where Your Business Operates *</label><select id="state" name="state" required value={form.state} onChange={update} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="" disabled>Select a state</option>{nigerianStates.map((state)=><option key={state} value={state}>{state}</option>)}</select></div>
           <div className="space-y-2"><label htmlFor="country" className="text-sm font-medium">Country of Residence *</label><Input id="country" name="country" type="text" autoComplete="country-name" placeholder="Enter your country of residence" required value={form.country} onChange={update}/></div>
         </div></div>}
-        {step===3 && <div className="space-y-5"><h3 className="text-xl font-semibold">Section 4 — Membership Selection</h3>
-          <div className="space-y-2"><label htmlFor="membership_type" className="text-sm font-medium">Membership Category *</label><select id="membership_type" name="membership_type" value={form.membership_type} onChange={(event)=>{update(event);if(event.target.value==="new")setForm((current)=>({...current,membership_code:""}));}} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="new">New Member – {money(40000)}</option><option value="renewal">Existing Member Renewal – {money(30000)}</option></select></div>
-          {form.membership_type === "renewal" && <div className="space-y-2"><label htmlFor="membership_code" className="text-sm font-medium">Enter Your Unique Membership Code *</label><Input id="membership_code" name="membership_code" type="text" required value={form.membership_code} onChange={update} placeholder="For example, NWI-0001" autoCapitalize="characters"/><p className="text-xs text-muted-foreground">Use the email address registered with your NWI membership. We’ll verify both before you continue.</p></div>}
-          <div className="space-y-2"><span className="text-sm font-medium">Membership Year</span><p className="h-10 rounded-md border border-input bg-muted px-3 py-2 text-sm">{MEMBERSHIP_YEAR}</p></div>
-          <div className="rounded-xl bg-muted p-5"><p className="text-sm text-muted-foreground">Application Fee</p><p className="mt-1 text-3xl font-bold text-primary">{money(fee)}</p><p className="mt-2 text-sm text-muted-foreground">Membership Year: {MEMBERSHIP_YEAR} · Expiry Date: 31 December 2027</p></div>
+        {step===3 && <div className="space-y-5"><h3 className="text-xl font-semibold">Section 4 — Membership Fee &amp; Registration Period</h3>
+          <div className="space-y-2"><h4 className="text-lg font-semibold">Annual Membership Fee</h4><div className="rounded-xl border border-border bg-background p-5"><p className="text-3xl font-bold text-primary">{money(fee)}</p><p className="mt-3 text-muted-foreground">Fixed annual membership fee</p></div></div>
+          <div className="space-y-2"><h4 className="text-lg font-semibold">Membership Year</h4><p className="rounded-xl border border-border bg-background px-5 py-4 text-xl">{MEMBERSHIP_YEAR}</p></div>
+          <div className="space-y-2"><h4 className="text-lg font-semibold">Membership Expiry Date</h4><p className="rounded-xl border border-border bg-background px-5 py-4 text-xl">{expiry}</p></div>
+          <div className="rounded-2xl bg-muted p-6"><p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Total Amount Payable</p><p className="mt-3 text-4xl font-bold text-primary">{money(fee)}</p><p className="mt-3 text-muted-foreground">One annual membership fee applicable to all members.</p></div>
         </div>}
-        {step===4 && <div className="space-y-5"><h3 className="text-xl font-semibold">Step 4 — Review and agreement</h3><div className="rounded-xl bg-muted p-5 text-sm"><p><strong>First name:</strong> {form.first_name}</p><p className="mt-1"><strong>Last name:</strong> {form.last_name}</p><p className="mt-1"><strong>WhatsApp Number:</strong> {form.phone}</p><p className="mt-1"><strong>Email:</strong> {form.email}</p><p className="mt-1"><strong>Business category:</strong> {form.business_category === "Other" ? form.business_category_other : form.business_category}</p><p className="mt-1"><strong>Membership type:</strong> {form.membership_type==="new"?"New Member":"Existing Member Renewal"}</p><p className="mt-1"><strong>Fee:</strong> {money(fee)}</p><p className="mt-1"><strong>Membership year:</strong> {year}</p><p className="mt-1"><strong>Expiry:</strong> {expiry}</p></div>
+        {step===4 && <div className="space-y-5"><h3 className="text-xl font-semibold">Step 4 — Review and agreement</h3><div className="rounded-xl bg-muted p-5 text-sm"><p><strong>First name:</strong> {form.first_name}</p><p className="mt-1"><strong>Last name:</strong> {form.last_name}</p><p className="mt-1"><strong>WhatsApp Number:</strong> {form.phone}</p><p className="mt-1"><strong>Email:</strong> {form.email}</p><p className="mt-1"><strong>Business category:</strong> {form.business_category === "Other" ? form.business_category_other : form.business_category}</p><p className="mt-1"><strong>Registration:</strong> Membership Registration</p><p className="mt-1"><strong>Total amount payable:</strong> {money(fee)}</p><p className="mt-1"><strong>Membership year:</strong> {year}</p><p className="mt-1"><strong>Expiry:</strong> {expiry}</p></div>
           <div className="rounded-xl border border-border p-4 text-sm leading-relaxed"><p className="font-semibold">Membership terms and policies</p><ul className="mt-2 list-disc space-y-2 pl-5"><li>Membership operates January–December and expires 31 December.</li><li>Late registration does not extend membership into an additional twelve-month period.</li><li>Payments are strictly non-refundable. Failure to attend does not qualify for refunds or extensions.</li><li>Members are expected to participate in scheduled activities, provide accurate information and requested materials, and monitor official communication channels.</li><li>Respect and professionalism are required. Bullying, harassment, intimidation, insults and discrimination are prohibited.</li><li>Confidentiality and privacy must be respected. Obtain consent before sharing another member's personal information, images or private business details.</li><li>Fraud, dishonest solicitation, spam and unrelated promotional activities are prohibited. Members must follow organisational guidelines.</li><li>Misconduct may result in suspension or termination. Listed benefits define the membership package; additional opportunities, sponsorships, privileges and partnerships are supplementary and not guaranteed.</li><li>Membership requires renewal for the following year.</li></ul></div>
           {([["terms_accepted","I accept the membership fees, duration, expiry and non-refundable payment terms."],["conduct_accepted","I agree to follow the NWI code of conduct and organisational guidelines."],["privacy_accepted","I acknowledge the privacy and confidentiality expectations above."]] as const).map(([name,label])=><label key={name} className="flex items-start gap-3 text-sm"><input type="checkbox" name={name} checked={form[name]} onChange={update} className="mt-1"/><span>{label} *</span></label>)}
         </div>}
@@ -393,19 +369,19 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
             {receiptFile && <p className="text-xs text-muted-foreground">Selected: {receiptFile.name}</p>}
           </div>
         </div>}
-        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-border pt-6">{step>1?<Button type="button" variant="outline" onClick={()=>setStep(current=>current-1)}><ArrowLeft size={16}/> Back</Button>:<span/>}{step<4?<Button type="button" onClick={()=>void next()} disabled={verifyingMembershipCode}>{verifyingMembershipCode?"Verifying membership code...":"Continue"} <ArrowRight size={16}/></Button>:<Button type="submit" disabled={submitting||!form.terms_accepted||!form.conduct_accepted||!form.privacy_accepted}>{submitting?"Submitting...":"Submit membership application"} <ArrowRight size={16}/></Button>}</div>
+        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-border pt-6">{step>1?<Button type="button" variant="outline" onClick={()=>setStep(current=>current-1)}><ArrowLeft size={16}/> Back</Button>:<span/>}{step<4?<Button type="button" onClick={()=>void next()}>Continue <ArrowRight size={16}/></Button>:<Button type="submit" disabled={submitting||!form.terms_accepted||!form.conduct_accepted||!form.privacy_accepted}>{submitting?"Submitting...":"Submit membership application"} <ArrowRight size={16}/></Button>}</div>
       </form>}
     </div></section>
     <MembershipFaqSection />
     </>}
     {!applicationOnly && <section className="section-padding bg-background"><div className="container-section max-w-4xl"><h2 className="text-2xl font-serif font-bold">Membership FAQs</h2><div className="mt-5 divide-y divide-border rounded-2xl border border-border px-6">{[
       ["Who can join?","Women who support the mission and values of Northern Women Initiative may apply."],
-      ["What are the fees?","New membership is ₦40,000 and existing member renewal is ₦30,000."],
+      ["What are the fees?","The annual membership registration fee is ₦40,000 for all members."],
       ["How long does membership last?","Membership operates January through December and expires on 31 December of the selected year."],
       ["Does late registration extend membership?","No. Late registration does not add another twelve months."],
       ["Are payments refundable?","No. Membership payments are strictly non-refundable, including where a member does not attend."],
       ["Are additional opportunities guaranteed?","No. The listed membership package defines the benefits. Additional sponsorships, privileges and partnerships are not guaranteed."],
-      ["How do I renew?","Select Existing Member Renewal in the application and complete the renewal for the relevant membership year."],
+      ["How do I renew?","Submit a membership registration application during the renewal period. The annual membership registration fee is ₦40,000."],
     ].map(([question,answer])=><details key={question} className="py-4"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{answer}</p></details>)}</div></div></section>}
   </Layout>;
 }

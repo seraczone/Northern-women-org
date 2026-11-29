@@ -86,8 +86,7 @@ const formatDate = (value: string | null) =>
 const formatDateTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
-const formatMembershipType = (value: Membership["membership_type"]) =>
-  value === "renewal" ? "Renewal" : "New member";
+const formatMembershipType = (_value: Membership["membership_type"]) => "Membership Registration";
 
 export default function AdminMemberships() {
   const { toast } = useToast();
@@ -276,7 +275,7 @@ export default function AdminMemberships() {
     const headers = [
       "Membership ID", "First Name", "Last Name", "Date of Birth", "Email", "Phone",
       "Occupation", "Business Name", "Business Category", "Residential Address",
-      "Local Government", "Town/City", "State", "Country", "Membership Type", "Year",
+      "Local Government", "Town/City", "State", "Country", "Registration Category", "Year",
       "Fee", "Payment Status", "Membership Status", "Payment Reference", "Receipt Uploaded",
       "Expiry", "Admin Notes",
     ];
@@ -297,7 +296,7 @@ export default function AdminMemberships() {
         row.town_city,
         row.state,
         row.country,
-        row.membership_type,
+        formatMembershipType(row.membership_type),
         row.membership_year,
         row.fee,
         row.payment_status,
@@ -429,8 +428,8 @@ export default function AdminMemberships() {
                       {[
                         "S/N", "First name", "Last name", "Date of birth", "Email", "Phone",
                         "Occupation", "Business name", "Business category", "Residential address",
-                        "Local government", "Town/City", "State", "Country", "Membership type",
-                        "Year", "Annual fee", "Payment status", "Payment decision", "Payment reference",
+                        "Local government", "Town/City", "State", "Country", "Registration category",
+                        "Year", "Membership registration fee", "Payment status", "Payment decision", "Payment reference",
                         "Receipt", "Membership status", "Member ID", "Expiry date", "Submitted", "Actions",
                       ].map((heading) => <th key={heading} className="whitespace-nowrap border p-3">{heading}</th>)}
                     </tr>
