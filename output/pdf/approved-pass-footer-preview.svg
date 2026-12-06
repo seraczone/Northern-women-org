@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="260" viewBox="0 0 1190 260" role="img" aria-labelledby="title desc">
+  <title id="title">Approved pass footer preview</title>
+  <desc id="desc">Dark navy support footer with a short centered gold line and centered designer attribution beneath it.</desc>
+  <rect width="1190" height="260" fill="#f8f4eb"/>
+  <rect x="84" y="24" width="1022" height="112" fill="#0f213d"/>
+  <text x="120" y="72" fill="#ffffff" font-family="Arial, sans-serif" font-size="24" font-weight="700">Support</text>
+  <text x="120" y="108" fill="#e6ebf7" font-family="Arial, sans-serif" font-size="20">support@northernwomen.org  |  +234 906 737 9828</text>
+  <text x="1070" y="92" text-anchor="end" fill="#e6ebf7" font-family="Arial, sans-serif" font-size="18">Northern Women Summit 2026 Approved Admission Pass</text>
+  <line x1="539" y1="174" x2="651" y2="174" stroke="#cfa13b" stroke-width="4"/>
+  <text x="595" y="220" text-anchor="middle" fill="#6e7385" font-family="Arial, sans-serif" font-size="16">Designed by: Seraczone Technology Limited  |  IG: @serac_tech</text>
+</svg>

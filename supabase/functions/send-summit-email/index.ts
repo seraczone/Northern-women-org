@@ -596,6 +596,23 @@ const buildApprovedPassPdf = async (registration: RegistrationPayload) => {
     color: rgb(0.9, 0.92, 0.97),
   });
 
+  page.drawLine({
+    start: { x: (pageWidth - 112) / 2, y: 44 },
+    end: { x: (pageWidth + 112) / 2, y: 44 },
+    thickness: 2,
+    color: secondary,
+  });
+
+  const attribution = "Designed by: Seraczone Technology Limited  |  IG: @serac_tech";
+  const attributionSize = 8;
+  page.drawText(attribution, {
+    x: (pageWidth - bodyFont.widthOfTextAtSize(attribution, attributionSize)) / 2,
+    y: 25,
+    size: attributionSize,
+    font: bodyFont,
+    color: rgb(0.43, 0.45, 0.52),
+  });
+
   const bytes = await pdfDoc.save();
 
   return {
