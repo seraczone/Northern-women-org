@@ -15,7 +15,6 @@ import {
   MembershipPaymentSettings,
 } from "@/lib/membershipApplication";
 import {
-  submitMembershipApplication,
   submitMembershipReceipt,
 } from "@/lib/submitMembershipApplication";
 
@@ -167,8 +166,8 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
   const applicationFormRef = useRef<HTMLFormElement>(null);
   const [overviewAccepted, setOverviewAccepted] = useState(false);
   const [form,setForm] = useState<MembershipFormData>(initialMembershipForm);
-  const [submitting,setSubmitting] = useState(false);
-  const [submitted,setSubmitted] = useState(false);
+  const submitting = false;
+  const submitted = false;
   const [paymentSettings,setPaymentSettings] = useState<MembershipPaymentSettings>(emptyPaymentSettings);
   const [applicationId,setApplicationId] = useState("");
   const [uploadToken,setUploadToken] = useState("");
@@ -219,21 +218,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
   };
   const submit = async (event:React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.terms_accepted || !form.conduct_accepted || !form.privacy_accepted) {
-      toast({title:"Please accept all membership acknowledgements",variant:"destructive"}); return;
-    }
-    setSubmitting(true);
-    const result=await submitMembershipApplication({formData:form,receiptFile,paymentReference,paymentSettings});
-    setSubmitting(false);
-    if(!result.applicationSaved){
-      toast({title:result.error?.message.includes("receipt")?"Payment receipt required":"Unable to submit application",description:result.error?.message,variant:"destructive"});
-      return;
-    }
-    setApplicationId(result.applicationId||""); setUploadToken(result.uploadToken||"");
-    setSubmitted(true);setReceiptSubmitted(result.receiptSubmitted);
-    if(result.error){toast({title:"Application saved; receipt upload needs attention",description:result.error.message,variant:"destructive"});return;}
-    if(result.notificationError) toast({title:"Application submitted; email notification failed",description:"Your application and receipt are saved. NWI can still review them.",variant:"destructive"});
-    else toast({title:"Membership application submitted",description:"Your application and payment receipt have been received. Check your email for confirmation."});
+    navigate("/402");
   };
 
   const uploadReceipt = async () => {

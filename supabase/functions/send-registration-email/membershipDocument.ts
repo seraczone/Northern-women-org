@@ -215,6 +215,15 @@ export async function buildMembershipDocumentPdf(member: ApprovedMembershipDetai
     font: regular,
     color: colors.muted,
   });
+  const attribution = "Powered By: Seraczone Technology Limited  |  IG: @serac_tech  |  +2347066353268";
+  const attributionSize = 7.5;
+  page.drawText(attribution, {
+    x: (595.28 - regular.widthOfTextAtSize(attribution, attributionSize)) / 2,
+    y: 15,
+    size: attributionSize,
+    font: regular,
+    color: colors.muted,
+  });
 
   return pdf.save();
 }
