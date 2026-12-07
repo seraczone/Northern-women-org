@@ -22,7 +22,6 @@ import EventFeedback from "./pages/EventFeedback";
 import VerifyEventRegistration from "./pages/VerifyEventRegistration";
 import VerifySummitRegistration from "./pages/VerifySummitRegistration";
 import NotFound from "./pages/NotFound";
-import PaymentRequired from "./pages/PaymentRequired";
 
 // Admin pages
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -63,7 +62,6 @@ const App = () => (
           <Route path="/verify-summit-registration" element={<VerifySummitRegistration />} />
           <Route path="/get-involved" element={<GetInvolved />} />
           <Route path="/become-a-member" element={<BecomeAMember />} />
-          <Route path="/402" element={<PaymentRequired />} />
           <Route path="/membership-application" element={<BecomeAMember applicationOnly />} />
           <Route path="/our-team" element={<OurTeam />} />
           <Route path="/contact" element={<Contact />} />
