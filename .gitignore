@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-emergency
 dist-ssr
 .npm-cache
 .supabase-cli-temp

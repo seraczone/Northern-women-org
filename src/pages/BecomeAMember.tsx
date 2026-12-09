@@ -156,9 +156,10 @@ function MembershipFaqSection() {
 
 type BecomeAMemberProps = {
   applicationOnly?: boolean;
+  standalone?: boolean;
 };
 
-export default function BecomeAMember({ applicationOnly = false }: BecomeAMemberProps) {
+export default function BecomeAMember({ applicationOnly = false, standalone = false }: BecomeAMemberProps) {
   const { toast } = useToast();
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
@@ -250,7 +251,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
     return <Navigate to="/become-a-member" replace />;
   }
 
-  return <Layout>
+  const membershipPage = <>
     {!applicationOnly && <>
     <section className="bg-gradient-hero py-20">
       <div className="container-section">
@@ -390,5 +391,7 @@ export default function BecomeAMember({ applicationOnly = false }: BecomeAMember
       ["Are additional opportunities guaranteed?","No. The listed membership package defines the benefits. Additional sponsorships, privileges and partnerships are not guaranteed."],
       ["How do I renew?","Submit a membership registration application during the renewal period. The annual membership registration fee is ₦40,000."],
     ].map(([question,answer])=><details key={question} className="py-4"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{answer}</p></details>)}</div></div></section>}
-  </Layout>;
+  </>;
+
+  return standalone ? membershipPage : <Layout>{membershipPage}</Layout>;
 }
